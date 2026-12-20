@@ -26,7 +26,7 @@ jobs:
       - name: Extrair projeto
         run: |
           mkdir project
-          unzip -o *.zip -d project
+          unzip -o USB_Clipboard_Sync_Source_For_GitHub.zip -d project
 
       - name: Corrigir compatibilidade Java e Kotlin
         run: |
@@ -34,6 +34,10 @@ jobs:
           p = "project/android/app/build.gradle"
           with open(p) as f:
               s = f.read()
+
+          if "    defaultConfig {" not in s:
+              raise Exception("Não encontrei defaultConfig no build.gradle")
+
           s = s.replace(
               "    defaultConfig {",
               """    compileOptions {
@@ -43,8 +47,10 @@ jobs:
               kotlinOptions {
                   jvmTarget = '17'
               }
-              defaultConfig {"""
+              defaultConfig {""",
+              1
           )
+
           with open(p, "w") as f:
               f.write(s)
           PY
