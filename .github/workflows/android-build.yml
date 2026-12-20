@@ -28,6 +28,27 @@ jobs:
           mkdir project
           unzip -o *.zip -d project
 
+      - name: Corrigir compatibilidade Java e Kotlin
+        run: |
+          python3 - <<'PY'
+          p = "project/android/app/build.gradle"
+          with open(p) as f:
+              s = f.read()
+          s = s.replace(
+              "    defaultConfig {",
+              """    compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+              defaultConfig {"""
+          )
+          with open(p, "w") as f:
+              f.write(s)
+          PY
+
       - name: Compilar APK
         run: gradle -p project/android assembleDebug
 
